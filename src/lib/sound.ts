@@ -182,6 +182,33 @@ class VaultSoundEngine {
    * Crossfades from main bg music into "Sleigh Arrival".
    * Once "Sleigh Arrival" finishes, main bg music gently returns.
    */
+  playCandleSnuff() {
+    this.ensureFoleyCtx();
+    this.activeScene = 'welcome';
+    if (this.ctx && this.master) {
+      try {
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer(0.42);
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(1400, now);
+        lp.frequency.exponentialRampToValueAtTime(240, now + 0.42);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.18, now + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+        src.connect(lp);
+        lp.connect(g);
+        g.connect(this.master);
+        src.start(now);
+      } catch {
+        // Ignore foley error
+      }
+    }
+    this.fadeTo('bg', 0, 1200, false, false, false);
+  }
+
   enterVault() {
     this.unlock();
     this.activeScene = 'vault';

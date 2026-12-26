@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig, AnimatePresence, motion } from 'framer-motion';
 import { RotateCcw, ArrowLeft, IndianRupee, Loader2 } from 'lucide-react';
 import { AtmosphereCanvas } from './AtmosphereCanvas';
+import { CastleRoomScene } from './CastleRoomScene';
 import { WelcomeScene } from './WelcomeScene';
 import { RoyalLetterCard } from './RoyalLetterCard';
 import { StationeryWriter } from './StationeryWriter';
@@ -174,9 +175,6 @@ export function WishVaultApp() {
   const claimedSantaName =
     letters.find((l) => l.id === claimedSantaFor)?.name ?? null;
 
-  const atmosphereVariant =
-    scene === 'vault' ? 'desk' : candleLit ? 'evening' : 'dark';
-
   return (
     <MotionConfig reducedMotion="user">
       <div
@@ -184,12 +182,15 @@ export function WishVaultApp() {
           scene === 'vault'
             ? 'scene-desk-room text-espresso'
             : candleLit
-            ? 'scene-evening-room text-ivory'
-            : 'scene-dark-room text-[#e7eef9]'
+            ? 'bg-[#120806] text-ivory'
+            : 'bg-[#05060a] text-[#e7eef9]'
         }`}
       >
-        {/* Bold, unmistakably visible living snow + bottom stacking drifts — ALWAYS ON across every scene */}
-        <AtmosphereCanvas variant={atmosphereVariant} />
+        {scene === 'welcome' ? (
+          <CastleRoomScene candleLit={candleLit} />
+        ) : (
+          <AtmosphereCanvas variant="desk" />
+        )}
 
         {/* Dramatic golden light sweep when entering the vault */}
         <AnimatePresence>
@@ -229,6 +230,7 @@ export function WishVaultApp() {
               key="welcome"
               candleLit={candleLit}
               onLightCandle={() => setCandleLit(true)}
+              onPutOutCandle={() => setCandleLit(false)}
               onEnter={handleEnterVault}
               entering={entering}
             />
