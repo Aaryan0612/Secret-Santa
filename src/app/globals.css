@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ivory: #faf4e8;
+  --color-parchment: #f3e8d4;
+  --color-parchment-deep: #e6d3b4;
+  --color-burgundy: #5e1520;
+  --color-burgundy-deep: #2b0b12;
+  --color-forest: #1e3f31;
+  --color-forest-deep: #132920;
+  --color-gold: #b0883b;
+  --color-gold-champagne: #d6b676;
+  --color-gold-pale: #f0e1be;
+  --color-espresso: #26160f;
+  --color-bistre: #563b2c;
+  --color-muted: #694d3d;
+  --color-wax: #941c24;
+  --color-wax-bright: #c4323b;
+  --color-wax-dark: #540a10;
+
+  --font-display: var(--font-display), Georgia, serif;
+  --font-royal: var(--font-royal), Georgia, serif;
+  --font-calligraphy: var(--font-calligraphy), "Apple Chancery", Georgia, serif;
+  --font-letter: var(--font-letter), Georgia, serif;
+}
+
+:root {
+  --ease-royal: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-fold: cubic-bezier(0.76, 0, 0.24, 1);
+  color-scheme: light;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  overflow-x: hidden;
+  font-family: var(--font-letter), Georgia, serif;
+  background-color: #240b11;
+  color: #26160f;
+}
+
+/* Native browser surface theming */
+::selection {
+  background-color: rgba(176, 136, 59, 0.28);
+  color: #26160f;
+}
+
+input,
+textarea {
+  caret-color: #941c24;
+}
+
+:focus-visible {
+  outline: 2px solid #d6b676;
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #e9dac2;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b99963;
+  border-radius: 9999px;
+  border: 2px solid #e9dac2;
+}
+
+/* Scene backgrounds */
+.scene-dark-room {
+  background:
+    radial-gradient(ellipse 64% 52% at 50% 42%, rgba(84, 108, 152, 0.16) 0%, rgba(16, 20, 32, 0.45) 48%, rgba(4, 5, 9, 0.98) 100%),
+    linear-gradient(180deg, #06070c 0%, #090b12 58%, #0f1420 100%);
+}
+
+.scene-evening-room {
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 42%, rgba(214, 168, 88, 0.22) 0%, rgba(112, 34, 42, 0.22) 48%, rgba(28, 7, 12, 0.96) 100%),
+    linear-gradient(170deg, #341017 0%, #240b11 52%, #171f1a 100%);
+}
+
+.scene-desk-room {
+  background:
+    radial-gradient(circle at 16% 12%, rgba(255, 249, 232, 0.92) 0%, transparent 44%),
+    radial-gradient(circle at 84% 88%, rgba(204, 158, 76, 0.16) 0%, transparent 46%),
+    radial-gradient(ellipse 92% 76% at 50% 34%, #fcf7ec 0%, #f2e6d1 58%, #e2cfa9 100%);
+}
+
+/* Fine tactile stationery paper surface */
+.paper-envelope {
+  background:
+    radial-gradient(circle at 22% 16%, rgba(255, 253, 247, 0.85) 0%, transparent 56%),
+    linear-gradient(162deg, #fefaf1 0%, #f5e9d4 62%, #e9d7b9 100%);
+  box-shadow:
+    0 24px 52px -18px rgba(34, 18, 10, 0.34),
+    0 8px 18px -8px rgba(34, 18, 10, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.paper-stationery {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 253, 247, 0.96) 0%, transparent 58%),
+    linear-gradient(180deg, #fefbf4 0%, #f8efde 58%, #efe0c5 100%);
+  box-shadow:
+    0 34px 72px -22px rgba(24, 10, 6, 0.48),
+    0 10px 24px -8px rgba(24, 10, 6, 0.22),
+    inset 0 0 0 1px rgba(176, 136, 59, 0.28);
+}
+
+/* Subtle diagonal candle sheen on hover */
+.wax-shimmer {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 236, 204, 0.36) 48%,
+    transparent 76%
+  );
+  background-size: 220% 220%;
+  animation: shimmerSweep 4.8s ease-in-out infinite;
+}
+
+@keyframes shimmerSweep {
+  0%, 100% {
+    background-position: -120% 0;
+  }
+  50% {
+    background-position: 180% 0;
+  }
+}
+
+/* Candle breathing glow */
+@keyframes candleBreath {
+  0%, 100% {
+    opacity: 0.62;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.88;
+    transform: scale(1.06);
+  }
+}
+
+.animate-candle-breath {
+  animation: candleBreath 6.2s ease-in-out infinite;
+}
+
+/* Fountain-pen writing rules */
+.ink-rule-input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(176, 136, 59, 0.45);
+  border-radius: 0;
+  transition: border-color 180ms var(--ease-royal);
+}
+
+.ink-rule-input:focus {
+  outline: none;
+  border-bottom-color: #941c24;
+}
+
+/* Envelope geometry */
+.env-flap {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.env-left {
+  clip-path: polygon(0 0, 53% 52%, 0 100%);
+}
+
+.env-right {
+  clip-path: polygon(100% 0, 100% 100%, 47% 52%);
+}
+
+.env-bottom {
+  clip-path: polygon(0 100%, 50% 42%, 100% 100%);
+}
+
+.stage-3d {
+  perspective: 1400px;
+}
+
+.flap-hinge {
+  transform-origin: top center;
+  transform-style: preserve-3d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wax-shimmer,
+  .animate-candle-breath {
+    animation: none;
+  }
+}
