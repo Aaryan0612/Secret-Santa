@@ -2,10 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 
-export const ROOM_DARK_URL =
-  'https://yechnycytrywrdpermuq.supabase.co/storage/v1/object/public/assets/room-dark.jpg';
-export const ROOM_LIT_URL =
-  'https://yechnycytrywrdpermuq.supabase.co/storage/v1/object/public/assets/room-lit.jpg';
+export const ROOM_DARK_URL = '/api/asset/room-dark.jpg';
+export const ROOM_LIT_URL = '/api/asset/room-lit.jpg';
 
 // Exact 16:9 image plate dimensions & measured normalized anchors from room_lit.png (1672x941).
 // All effects transform through computeCover() so they remain locked to the image pixels when cropped.
@@ -171,13 +169,8 @@ export function CastleRoomScene({ candleLit }: CastleRoomSceneProps) {
     };
     resize();
 
-    // Load matched dark & lit plates with CORS enabled so pixel slicing (flame & fire shimmer) works cleanly
-    const darkImg = new Image();
-    darkImg.crossOrigin = 'anonymous';
-    darkImg.src = ROOM_DARK_URL;
-
+    // Same-origin lit plate for fireplace heat-shimmer pixel slicing (no cross-origin CORS taint!)
     const litImg = new Image();
-    litImg.crossOrigin = 'anonymous';
     litImg.src = ROOM_LIT_URL;
 
     // Height maps in normalized IMAGE space (soft organic rounded mounds, zero sharp corners!)
@@ -350,25 +343,11 @@ export function CastleRoomScene({ candleLit }: CastleRoomSceneProps) {
       const tx = (u: number) => cov.ox + u * cov.dw;
       const ty = (v: number) => cov.oy + v * cov.dh;
 
+      // Transparent canvas — real same-origin <img> room plates render directly underneath!
       ctx.clearRect(0, 0, width, height);
 
-      // === 1. STATIC BASE ROOM PLATES (candlestick itself NEVER moves!) ===
-      ctx.fillStyle = '#05060a';
-      ctx.fillRect(0, 0, width, height);
-
-      if (darkImg.complete && darkImg.naturalWidth > 0) {
-        ctx.drawImage(darkImg, cov.ox, cov.oy, cov.dw, cov.dh);
-      }
-
-      if (litMix > 0.004 && litImg.complete && litImg.naturalWidth > 0) {
-        ctx.save();
-        ctx.globalAlpha = litMix;
-        ctx.drawImage(litImg, cov.ox, cov.oy, cov.dw, cov.dh);
-        ctx.restore();
-      }
-
       // === 2. LIVE EFFECTS ONLY WHEN CANDLE/ROOM IS LIT ===
-      if (litMix > 0.02 && litImg.complete && litImg.naturalWidth > 0) {
+      if (litMix > 0.02) {
         // 2a. Soft pulsing firelight glow on the left stone wall, mantel & desk
         const firePulse =
           0.74 +
@@ -413,51 +392,58 @@ export function CastleRoomScene({ candleLit }: CastleRoomSceneProps) {
         ctx.restore();
 
         // 2b. Moving heat shimmer on the fireplace fire ONLY (exact non-overlapping soft waves)
-        const fb = ANCHORS.fireBox;
-        const fireSlices = 14;
-        const fireSrcX = fb.u0 * IMG_W;
-        const fireSrcW = (fb.u1 - fb.u0) * IMG_W;
-        const fireSrcH = (fb.v1 - fb.v0) * IMG_H;
-        const sliceH = fireSrcH / fireSlices;
+        if (litImg.complete && litImg.naturalWidth > 0) {
+          try {
+            const fb = ANCHORS.fireBox;
+            const fireSlices = 14;
+            const fireSrcX = fb.u0 * IMG_W;
+            const fireSrcW = (fb.u1 - fb.u0) * IMG_W;
+            const fireSrcH = (fb.v1 - fb.v0) * IMG_H;
+            const sliceH = fireSrcH / fireSlices;
 
-        ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(
-          tx((fb.u0 + fb.u1) * 0.5),
-          ty((fb.v0 + fb.v1) * 0.52),
-          cov.dw * (fb.u1 - fb.u0) * 0.5,
-          cov.dh * (fb.v1 - fb.v0) * 0.52,
-          0,
-          0,
-          Math.PI * 2
-        );
-        ctx.clip();
-        ctx.globalAlpha = 0.58 * litMix;
+            ctx.save();
+            ctx.beginPath();
+            ctx.ellipse(
+              tx((fb.u0 + fb.u1) * 0.5),
+              ty((fb.v0 + fb.v1) * 0.52),
+              cov.dw * (fb.u1 - fb.u0) * 0.5,
+              cov.dh * (fb.v1 - fb.v0) * 0.52,
+              0,
+              0,
+              Math.PI * 2
+            );
+            ctx.clip();
+            ctx.globalAlpha = 0.58 * litMix;
 
-        for (let s = 0; s < fireSlices; s++) {
-          const sy = fb.v0 * IMG_H + s * sliceH;
-          const heightFactor = 1 - s / fireSlices;
-          const dx =
-            (Math.sin(time * 8.5 + s * 0.72) * 3.2 +
-              Math.sin(time * 14.2 - s * 1.15) * 1.6 +
-              wind * 1.0) *
-            heightFactor *
-            cov.scale;
-          ctx.drawImage(
-            litImg,
-            fireSrcX,
-            sy,
-            fireSrcW,
-            sliceH,
-            tx(fb.u0) + dx,
-            ty(fb.v0) + (s * sliceH) * (cov.dh / IMG_H),
-            cov.dw * (fb.u1 - fb.u0),
-            sliceH * (cov.dh / IMG_H)
-          );
+            for (let s = 0; s < fireSlices; s++) {
+              const sy = fb.v0 * IMG_H + s * sliceH;
+              const heightFactor = 1 - s / fireSlices;
+              const dx =
+                (Math.sin(time * 8.5 + s * 0.72) * 3.2 +
+                  Math.sin(time * 14.2 - s * 1.15) * 1.6 +
+                  wind * 1.0) *
+                heightFactor *
+                cov.scale;
+              ctx.drawImage(
+                litImg,
+                fireSrcX,
+                sy,
+                fireSrcW,
+                sliceH,
+                tx(fb.u0) + dx,
+                ty(fb.v0) + (s * sliceH) * (cov.dh / IMG_H),
+                cov.dw * (fb.u1 - fb.u0),
+                sliceH * (cov.dh / IMG_H)
+              );
+            }
+            ctx.restore();
+          } catch {
+            // Gracefully skip pixel slice if image cannot be drawn
+          }
         }
-        ctx.restore();
 
         // Subtle rising hearth sparks inside the fire box
+        const fb = ANCHORS.fireBox;
         if (Math.random() < 0.36 && embers.length < 22) {
           embers.push({
             u: fb.u0 + 0.03 + Math.random() * (fb.u1 - fb.u0 - 0.06),
@@ -903,7 +889,7 @@ export function CastleRoomScene({ candleLit }: CastleRoomSceneProps) {
       }
       ctx.restore();
 
-      // Subtle cool moonlit snow highlight along the right half of the desk drift
+      // Subtle cool moonlit snow highlight along the right half of the desk drift (no horizontal rect edge!)
       ctx.save();
       const moonDesk = ctx.createRadialGradient(
         tx(0.72),
@@ -911,12 +897,14 @@ export function CastleRoomScene({ candleLit }: CastleRoomSceneProps) {
         8,
         tx(0.72),
         ty(0.9),
-        cov.dw * 0.24
+        cov.dw * 0.22
       );
-      moonDesk.addColorStop(0, 'rgba(164, 202, 250, 0.22)');
+      moonDesk.addColorStop(0, 'rgba(164, 202, 250, 0.16)');
       moonDesk.addColorStop(1, 'rgba(164, 202, 250, 0)');
       ctx.fillStyle = moonDesk;
-      ctx.fillRect(cov.ox, ty(0.84), cov.dw, ty(0.94) - ty(0.84));
+      ctx.beginPath();
+      ctx.arc(tx(0.72), ty(0.9), cov.dw * 0.22, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
 
       // Brushed snow puff particles
@@ -952,10 +940,32 @@ export function CastleRoomScene({ candleLit }: CastleRoomSceneProps) {
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
+    <div
       aria-hidden="true"
-      className="fixed inset-0 z-[5] pointer-events-none"
-    />
+      className="fixed inset-0 z-[5] pointer-events-none overflow-hidden bg-[#05060a]"
+    >
+      {/* Real same-origin HTML room plates — guaranteed to paint on every mobile browser! */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={ROOM_DARK_URL}
+        alt=""
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 w-full h-full object-cover object-center select-none"
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={ROOM_LIT_URL}
+        alt=""
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 w-full h-full object-cover object-center select-none transition-opacity duration-700 ease-out"
+        style={{ opacity: candleLit ? 1 : 0 }}
+      />
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 w-full h-full pointer-events-none"
+      />
+    </div>
   );
 }
