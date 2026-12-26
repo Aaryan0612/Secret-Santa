@@ -75,8 +75,11 @@ export function RoyalLetterCard({
     my.set(0);
   };
 
+  const canEditOnce = letter.isSealed && (letter.editCount ?? 0) < 1;
   const statusLabel = letter.isSealed
-    ? 'Sealed in crimson wax'
+    ? canEditOnce
+      ? 'Sealed · 1 edit remaining'
+      : 'Permanently sealed'
     : letter.filledCount > 0
     ? `${letter.filledCount} of 3 wishes inscribed`
     : 'Awaiting three wishes';
@@ -191,7 +194,7 @@ export function RoyalLetterCard({
             {letter.isSealed ? (
               <>
                 <Eye className="w-4 h-4 shrink-0" strokeWidth={1.6} />
-                <span>View my sealed letter</span>
+                <span>{canEditOnce ? 'View or edit once' : 'View my sealed letter'}</span>
               </>
             ) : (
               <>

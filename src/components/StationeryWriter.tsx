@@ -38,8 +38,11 @@ export function StationeryWriter({
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [usingOneTimeEdit, setUsingOneTimeEdit] = useState(false);
 
-  const isReadOnly = letter.isSealed;
+  const editCount = letter.editCount ?? 0;
+  const canUseOneTimeEdit = letter.isSealed && editCount < 1;
+  const isReadOnly = letter.isSealed && !usingOneTimeEdit;
 
   useEffect(() => {
     soundEngine.playPaperRustle();
@@ -244,10 +247,12 @@ export function StationeryWriter({
                 className="mt-7 space-y-2.5"
               >
                 <h3 className="font-calligraphy text-[2.9rem] leading-tight text-ivory">
-                  Your letter is sealed.
+                  {usingOneTimeEdit ? 'Updated & permanently sealed.' : 'Your letter is sealed.'}
                 </h3>
                 <p className="font-royal italic text-[1.16rem] text-gold-pale/90">
-                  Your wishes are safe. Let the Christmas magic begin.
+                  {usingOneTimeEdit
+                    ? 'Your one-time edit is complete. Your wishes are safely locked.'
+                    : 'Your wishes are safe. You may still edit them once if needed.'}
                 </p>
                 <div className="pt-4">
                   <button
@@ -314,8 +319,12 @@ export function StationeryWriter({
                   My Dearest Santa,
                 </h2>
                 <p className="mt-1.5 font-royal italic text-[1.08rem] text-bistre max-w-lg mx-auto">
-                  {isReadOnly
-                    ? 'This letter has been sealed in crimson wax and is now safely read-only.'
+                  {usingOneTimeEdit
+                    ? 'One-time edit unlocked: update your wishes carefully — saving re-seals this letter permanently.'
+                    : isReadOnly
+                    ? canUseOneTimeEdit
+                      ? 'This letter is sealed in crimson wax. You have one chance left to edit or update your wishes.'
+                      : 'This letter is permanently sealed. You have already used your one-time edit.'
                     : letter.greeting}
                 </p>
 
@@ -514,14 +523,68 @@ export function StationeryWriter({
                     <>
                       <p className="inline-flex items-center justify-center sm:justify-start gap-1.5 text-sm italic text-muted font-royal">
                         <Lock className="w-3.5 h-3.5 text-wax" strokeWidth={1.7} />
-                        <span>Sealed &amp; locked — your Secret Santa’s pick stays secret.</span>
+                        <span>
+                          {canUseOneTimeEdit
+                            ? 'Sealed — 1 edit remaining. Santa’s pick stays secret.'
+                            : 'Permanently sealed — your one-time edit has been used.'}
+                        </span>
                       </p>
+                      <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5">
+                        {canUseOneTimeEdit && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setError(null);
+                              setUsingOneTimeEdit(true);
+                              onToast('One-time edit unlocked — save to permanently re-seal.');
+                            }}
+                            className="min-h-[46px] px-5 py-2.5 rounded-[9px] bg-wax text-ivory border border-wax-dark hover:bg-wax-bright font-display text-[11px] tracking-[0.16em] uppercase font-semibold transition-colors cursor-pointer"
+                          >
+                            Edit Wishes (1 left)
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={onClose}
+                          className="min-h-[46px] px-6 py-2.5 rounded-[9px] bg-espresso text-ivory hover:bg-burgundy font-display text-[11px] tracking-[0.18em] uppercase font-medium transition-colors cursor-pointer"
+                        >
+                          Return to Vault
+                        </button>
+                      </div>
+                    </>
+                  ) : usingOneTimeEdit ? (
+                    <>
                       <button
                         type="button"
-                        onClick={onClose}
-                        className="min-h-[46px] px-6 py-2.5 rounded-[9px] bg-espresso text-ivory hover:bg-burgundy font-display text-[11px] tracking-[0.18em] uppercase font-medium transition-colors cursor-pointer"
+                        onClick={() => {
+                          setError(null);
+                          setWishes(
+                            [0, 1, 2].map((i) => ({
+                              title: letter.wishes[i]?.title ?? '',
+                              description: letter.wishes[i]?.description ?? '',
+                              price: letter.wishes[i]?.price ?? null,
+                              imageUrl: letter.wishes[i]?.imageUrl ?? '',
+                            }))
+                          );
+                          setUsingOneTimeEdit(false);
+                        }}
+                        disabled={busy}
+                        className="min-h-[46px] px-5 py-2.5 rounded-[9px] border border-gold/55 text-bistre hover:text-espresso hover:border-gold font-display text-[11px] tracking-[0.16em] uppercase font-medium transition-colors cursor-pointer"
                       >
-                        Return to Vault
+                        Cancel Edit
+                      </button>
+
+                      <button
+                        type="submit"
+                        disabled={busy}
+                        className="min-h-[48px] px-7 py-2.5 rounded-[9px] bg-wax text-ivory border border-wax-dark hover:bg-wax-bright font-display text-[11.5px] tracking-[0.18em] uppercase font-semibold inline-flex items-center justify-center gap-2.5 shadow-[0_14px_26px_-12px_rgba(148,28,36,0.68)] transition-all duration-200 active:scale-[0.97] disabled:opacity-65 cursor-pointer"
+                      >
+                        {busy ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <Stamp className="w-4 h-4 text-gold-pale" strokeWidth={1.7} />
+                        )}
+                        <span>Save &amp; Re-Seal (Final)</span>
                       </button>
                     </>
                   ) : (

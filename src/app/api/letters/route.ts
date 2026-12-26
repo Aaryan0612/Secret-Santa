@@ -13,7 +13,7 @@ export async function GET() {
     const supabase = getSupabaseServerClient();
     const { data, error } = await supabase
       .from('santa_letters')
-      .select('id, name, role, initial, greeting, accent_theme, wishes, is_sealed, sealed_at, updated_at, sort_order')
+      .select('id, name, role, initial, greeting, accent_theme, wishes, is_sealed, sealed_at, edit_count, edited_at, updated_at, sort_order')
       .order('sort_order', { ascending: true });
 
     if (error) {
@@ -38,6 +38,8 @@ export async function GET() {
         accentTheme: row.accent_theme || 'burgundy',
         isSealed: Boolean(row.is_sealed),
         sealedAt: row.sealed_at,
+        editCount: typeof row.edit_count === 'number' ? row.edit_count : 0,
+        editedAt: row.edited_at ?? null,
         filledCount,
         updatedAt: row.updated_at,
       };

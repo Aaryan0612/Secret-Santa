@@ -38,8 +38,8 @@ export async function GET(req: Request) {
     const supabase = getSupabaseServerClient();
     const columns =
       mode === 'santa'
-        ? 'id, name, role, initial, greeting, accent_theme, wishes, is_sealed, sealed_at, chosen_wish_index, chosen_at, updated_at'
-        : 'id, name, role, initial, greeting, accent_theme, wishes, is_sealed, sealed_at, updated_at';
+        ? 'id, name, role, initial, greeting, accent_theme, wishes, is_sealed, sealed_at, edit_count, edited_at, chosen_wish_index, chosen_at, updated_at'
+        : 'id, name, role, initial, greeting, accent_theme, wishes, is_sealed, sealed_at, edit_count, edited_at, updated_at';
 
     const { data, error } = await supabase
       .from('santa_letters')
@@ -64,6 +64,8 @@ export async function GET(req: Request) {
       wishes: normalized.wishes,
       isSealed: Boolean(row.is_sealed),
       sealedAt: row.sealed_at ?? null,
+      editCount: typeof row.edit_count === 'number' ? row.edit_count : 0,
+      editedAt: row.edited_at ?? null,
       updatedAt: row.updated_at,
     };
 

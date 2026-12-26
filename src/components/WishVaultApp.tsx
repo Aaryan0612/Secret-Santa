@@ -252,7 +252,7 @@ export function WishVaultApp() {
                 </h1>
                 <StarCrestDivider className="mt-2.5 mb-4" />
                 <p className="font-royal text-[1.14rem] sm:text-[1.24rem] text-bistre leading-relaxed">
-                  Three personalised letters rest on the desk — inscribe your three wishes, press &amp; hold to seal in crimson wax, and break only the seal meant for you.
+                  Three personalised letters rest on the desk — inscribe your three wishes, seal them in crimson wax, and break only the seal meant for you.
                 </p>
                 <div className="mt-4 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-gold/55 bg-ivory/85 font-royal text-[0.95rem] text-burgundy font-medium">
                   <IndianRupee className="w-3.5 h-3.5" strokeWidth={2} />
@@ -371,8 +371,16 @@ export function WishVaultApp() {
             <VaultDialog
               key="confirm-owner"
               title={`Are you ${pendingConfirm.letter.name}?`}
-              body={`This letter is sealed and read-only. Only open it if you are ${pendingConfirm.letter.name}. Your Secret Santa’s gift choice stays completely hidden.`}
-              confirmLabel="Yes, view my letter"
+              body={
+                (pendingConfirm.letter.editCount ?? 0) < 1
+                  ? `Only open this if you are ${pendingConfirm.letter.name}. You have 1 chance left to edit or update your wishes before it is permanently sealed. Your Secret Santa’s gift choice stays completely hidden.`
+                  : `This letter is permanently sealed (one-time edit already used). Only open it if you are ${pendingConfirm.letter.name}. Your Secret Santa’s gift choice stays completely hidden.`
+              }
+              confirmLabel={
+                (pendingConfirm.letter.editCount ?? 0) < 1
+                  ? 'Yes, open my letter'
+                  : 'Yes, view my letter'
+              }
               cancelLabel="Keep it closed"
               tone="forest"
               onConfirm={() => void handleConfirmAction()}

@@ -14,6 +14,8 @@ export async function POST() {
         wishes: createEmptyWishes(),
         is_sealed: false,
         sealed_at: null,
+        edit_count: 0,
+        edited_at: null,
         chosen_wish_index: null,
         chosen_at: null,
         updated_at: now,

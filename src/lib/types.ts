@@ -20,6 +20,8 @@ export interface LetterSummary {
   accentTheme: AccentTheme;
   isSealed: boolean;
   sealedAt: string | null;
+  editCount: number;
+  editedAt: string | null;
   filledCount: number;
   updatedAt: string;
 }
@@ -34,6 +36,8 @@ export interface LetterDetail {
   wishes: WishItem[];
   isSealed: boolean;
   sealedAt: string | null;
+  editCount: number;
+  editedAt: string | null;
   updatedAt: string;
   chosenWishIndex?: number | null;
   chosenAt?: string | null;
